@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tamefamily Gallery</title>
+  <link rel="stylesheet" href="pap.css" />
+  <style>
+    /* Blue page background */
+    html,
+    body {
+      background-color: #2563eb !important;
+      background-image: linear-gradient(180deg, #1d4ed8 0%, #2563eb 55%, #3b82f6 100%) !important;
+      color: #0f172a;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+      color: #ffffff;
+      text-align: center;
+      padding: 2rem 1rem;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.22);
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      opacity: 0.92;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.65rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tab-btn {
+      background-color: #ffffff;
+      color: #1e3a8a;
+      border: 1px solid #bfdbfe;
+      padding: 0.55rem 1.2rem;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s, color 0.2s, transform 0.15s;
+    }
+
+    .tab-btn:hover {
+      background-color: #feefff;
+    }
+
+    .tab-btn.active {
+      background-color: #1e3a8a;
+      color: red;
+      border-color: #1e3a8a;
+    }
+
+    /* CHANGED: Pink background on ONLY this toolbar box */
+    .toolbar {
+      background-color: #f4a872;
+      background-image: linear-gradient(135deg, #eca848, #f4a472);
+      padding: 1rem 1.2rem;
+      border-radius: 16px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .upload-group {
+      display: flex;
+      flex-wrap: wrap;
+      flex: 1;
+      gap: 0.65rem;
+      align-items: center;
+    }
+
+    .upload-group input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+      padding: 0.6rem 0.85rem;
+      border: 1px solid #fbcfe8;
+      background-color: #ffffff;
+      border-radius: 10px;
+      font-size: 0.92rem;
+    }
+
+    .upload-group input[type="date"] {
+      padding: 0.55rem 0.75rem;
+      border: 1px solid #fbcfe8;
+      background-color: #ffffff;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      color: #334155;
+    }
+
+    .backup-group {
+      display: flex;
+      gap: 0.65rem;
+    }
+
+    .btn {
+      border: none;
+      padding: 0.6rem 1.05rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #ffffff;
+    }
+
+    .btn-add {
+      background-color: #16a34a;
+    }
+
+    .btn-backup {
+      background-color: #0284c7;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding: 0 0.25rem;
+    }
+
+    .section-header h2 {
+      font-size: 1.35rem;
+      color: #ffffff;
+    }
+
+    .photo-count {
+      font-size: 0.9rem;
+      color: #eff6ff;
+      font-weight: 600;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.4rem;
+      align-items: stretch;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      background-color: rgba(255, 255, 255, 0.94);
+      border-radius: 16px;
+      padding: 2.5rem 1rem;
+      text-align: center;
+      color: #1e293b;
+    }
+
+    .photo-card {
+      background-color: #ffffff;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .photo-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 26px rgba(15, 23, 42, 0.25);
+    }
+
+    .photo-card img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      cursor: pointer;
+      display: block;
+      background-color: #e2e8f0;
+    }
+
+    .card-body {
+      padding: 0.9rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+      flex: 1;
+    }
+
+    .caption {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #1e293b;
+      word-break: break-word;
+    }
+
+    .date {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-top: 0.2rem;
+    }
+
+    .btn-del {
+      background-color: #fee2e2;
+      color: #dc2626;
+      border: none;
+      padding: 0.42rem 0.8rem;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .btn-del:hover {
+      background-color: #dc2626;
+      color: #ffffff;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 1rem 0.75rem 2.5rem;
+      }
+
+      .gallery {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.9rem;
+      }
+
+      .card-body {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 0.75rem 0.85rem;
+      }
+
+      .btn-del {
+        width: 100%;
+        text-align: center;
+      }
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.92);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+      z-index: 1000;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 92vw;
+      max-height: 78vh;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .lightbox-info {
+      color: #ffffff;
+      text-align: center;
+      margin-top: 0.85rem;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 1.25rem;
+      right: 1.5rem;
+      background: none;
+      border: none;
+      color: #ffffff;
+      font-size: 2.25rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Tamefamily</h1>
+    <p>Family &amp; Friends Memories Gallery</p>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" id="tabs"></nav>
+
+    <section class="toolbar">
+      <div class="upload-group">
+        <input type="text" id="captionInput" placeholder="Photo caption (e.g., Graduation Day)..." />
+        <input type="date" id="dateInput" />
+        <button class="btn btn-add" id="addBtn">+ Add Photos</button>
+        <input type="file" id="fileInput" accept="image/*" multiple hidden />
+      </div>
+      <div class="backup-group">
+        <button class="btn btn-backup" id="exportBtn">Export Metadata</button>
+      </div>
+    </section>
+
+    <div class="section-header">
+      <h2 id="sectionTitle">Mom &amp; Dad</h2>
+      <span class="photo-count" id="photoCount">0 photos</span>
+    </div>
+
+    <section class="gallery" id="gallery"></section>
+  </main>
+
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" id="lightboxClose">&times;</button>
+    <img id="lightboxImg" src="" alt="Full view" />
+    <div class="lightbox-info">
+      <strong id="lightboxCaption"></strong>
+      <div id="lightboxDate" style="font-size: 0.85rem; opacity: 0.8;"></div>
+    </div>
+  </div>
+
+  <script>
+    const SECTIONS = [
+      { key: "momdad", label: "Mom & Dad" },
+      { key: "brotherhood", label: "Brotherhood" },
+      { key: "relatives", label: "Relatives" },
+      { key: "friends", label: "Friends" },
+      { key: "events", label: "Special Events" }
+    ];
+
+    let currentSection = SECTIONS[0];
+
+    const tabsEl = document.getElementById("tabs");
+    const sectionTitleEl = document.getElementById("sectionTitle");
+    const photoCountEl = document.getElementById("photoCount");
+    const galleryEl = document.getElementById("gallery");
+    const captionInput = document.getElementById("captionInput");
+    const dateInput = document.getElementById("dateInput");
+    const fileInput = document.getElementById("fileInput");
+    const addBtn = document.getElementById("addBtn");
+    const exportBtn = document.getElementById("exportBtn");
+
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const lightboxCaption = document.getElementById("lightboxCaption");
+    const lightboxDate = document.getElementById("lightboxDate");
+    const lightboxClose = document.getElementById("lightboxClose");
+
+    dateInput.valueAsDate = new Date();
+
+    function renderTabs() {
+      tabsEl.innerHTML = "";
+      SECTIONS.forEach((sec) => {
+        const btn = document.createElement("button");
+        btn.className = "tab-btn" + (sec.key === currentSection.key ? " active" : "");
+        btn.textContent = sec.label;
+        btn.addEventListener("click", () => {
+          currentSection = sec;
+          sectionTitleEl.textContent = sec.label;
+          renderTabs();
+          loadPhotos();
+        });
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function loadPhotos() {
+      const res = await fetch(`/api/photos?section=${encodeURIComponent(currentSection.key)}`);
+      const items = await res.json();
+
+      photoCountEl.textContent = `${items.length} ${items.length === 1 ? "photo" : "photos"}`;
+      galleryEl.innerHTML = "";
+
+      if (!items.length) {
+        galleryEl.innerHTML = `<div class="empty-state">No photos in ${currentSection.label} yet. Click "+ Add Photos" to upload.</div>`;
+        return;
+      }
+
+      items.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "photo-card";
+
+        const img = document.createElement("img");
+        img.src = item.url;
+        img.alt = item.caption || currentSection.label;
+        img.addEventListener("click", () => {
+          lightboxImg.src = item.url;
+          lightboxCaption.textContent = item.caption || "Untitled memory";
+          lightboxDate.textContent = item.date || "";
+          lightbox.classList.add("open");
+        });
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+
+        const info = document.createElement("div");
+        const cap = document.createElement("div");
+        cap.className = "caption";
+        cap.textContent = item.caption || "Untitled memory";
+
+        const dt = document.createElement("div");
+        dt.className = "date";
+        dt.textContent = item.date || "No date";
+
+        info.append(cap, dt);
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn-del";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", () => deletePhoto(item.id, item.caption));
+
+        body.append(info, delBtn);
+        card.append(img, body);
+        galleryEl.appendChild(card);
+      });
+    }
+
+    async function addFiles(files) {
+      const caption = captionInput.value.trim();
+      const date = dateInput.value;
+
+      for (const file of files) {
+        if (!file.type.startsWith("image/")) continue;
+        const dataUrl = await fileToDataUrl(file);
+        await fetch("/api/photos", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            section: currentSection.key,
+            caption,
+            date,
+            dataUrl
+          })
+        });
+      }
+
+      captionInput.value = "";
+      fileInput.value = "";
+      loadPhotos();
+    }
+
+    async function deletePhoto(id, caption) {
+      const label = caption ? `"${caption}"` : "this photo";
+      const confirmed = window.confirm(`Are you sure you want to delete ${label}? This cannot be undone.`);
+      if (!confirmed) return;
+
+      await fetch(`/api/photos/${id}`, { method: "DELETE" });
+      loadPhotos();
+    }
+
+    async function exportBackup() {
+      const res = await fetch("/api/photos");
+      const allPhotos = await res.json();
+      const blob = new Blob([JSON.stringify(allPhotos, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `tamefamily-photos-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    addBtn.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => {
+      if (e.target.files.length) addFiles(e.target.files);
+    });
+
+    exportBtn.addEventListener("click", exportBackup);
+    lightboxClose.addEventListener("click", () => lightbox.classList.remove("open"));
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) lightbox.classList.remove("open");
+    });
+
+    renderTabs();
+    loadPhotos();
+  </script>
+</body>
+</html>
